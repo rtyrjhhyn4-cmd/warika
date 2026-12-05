@@ -6,8 +6,9 @@
 <title>ワリカ計算ツール</title>
 
 <style>
+
 body{
-    font-family: sans-serif;
+    font-family:sans-serif;
     background:#f5f5f5;
     margin:0;
     padding:15px;
@@ -25,6 +26,7 @@ h1{
 }
 
 .player-card{
+    position:relative;
     background:#fff;
     border-radius:12px;
     padding:15px;
@@ -50,13 +52,22 @@ h1{
 }
 
 .delete-btn{
-    width:100%;
-    padding:12px;
-    background:#dc3545;
-    color:white;
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:28px;
+    height:28px;
     border:none;
-    border-radius:8px;
-    font-size:15px;
+    background:none;
+    color:#dc3545;
+    font-size:24px;
+    font-weight:bold;
+    line-height:1;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    opacity:0.7;
 }
 
 .add-btn{
@@ -67,6 +78,7 @@ h1{
     border:none;
     border-radius:10px;
     font-size:16px;
+    cursor:pointer;
     margin-bottom:10px;
 }
 
@@ -78,6 +90,7 @@ h1{
     border:none;
     border-radius:10px;
     font-size:16px;
+    cursor:pointer;
 }
 
 .result{
@@ -86,29 +99,31 @@ h1{
     border-radius:12px;
     padding:15px;
     white-space:pre-wrap;
-    box-shadow:0 2px 6px rgba(0,0,0,0.1);
     line-height:1.8;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
 }
 
 .error{
-    color:red;
+    color:#dc3545;
 }
+
 </style>
 </head>
+
 <body>
 
 <div class="container">
 
-<h1>🃏 ワリカ計算ツール</h1>
+<h1>ワリカ計算ツール</h1>
 
 <div id="players"></div>
 
 <button class="add-btn" onclick="addPlayer()">
-➕ メンバー追加
+メンバー追加
 </button>
 
 <button class="calc-btn" onclick="calculate()">
-🧮 ワリカ計算
+ワリカ計算
 </button>
 
 <div id="result" class="result">
@@ -122,28 +137,31 @@ h1{
 const minPlayers = 3;
 const maxPlayers = 10;
 
-function addPlayer(name = "", amount = "") {
+function addPlayer(name="",amount=""){
 
-    const container = document.getElementById('players');
+    const container = document.getElementById("players");
 
     if(container.children.length >= maxPlayers){
         alert("最大10人です");
         return;
     }
 
-    const card = document.createElement('div');
-    card.className = 'player-card';
+    const card = document.createElement("div");
+    card.className = "player-card";
 
     card.innerHTML = `
+        <button class="delete-btn"
+                onclick="removePlayer(this)">×</button>
+
         <label>名前</label>
-        <input type="text" placeholder="例：角藤" value="${name}">
+        <input type="text"
+               placeholder="名前"
+               value="${name}">
 
         <label>収支（＋受取 / －支払）</label>
-        <input type="number" placeholder="例：1000 または -1000" value="${amount}">
-
-        <button class="delete-btn" onclick="removePlayer(this)">
-            🗑 メンバー削除
-        </button>
+        <input type="number"
+               placeholder="例：1000 または -1000"
+               value="${amount}">
     `;
 
     container.appendChild(card);
@@ -151,7 +169,7 @@ function addPlayer(name = "", amount = "") {
 
 function removePlayer(button){
 
-    const container = document.getElementById('players');
+    const container = document.getElementById("players");
 
     if(container.children.length <= minPlayers){
         alert("最低3人必要です");
@@ -163,7 +181,7 @@ function removePlayer(button){
 
 function calculate(){
 
-    const cards = document.querySelectorAll('.player-card');
+    const cards = document.querySelectorAll(".player-card");
 
     let creditors = [];
     let debtors = [];
@@ -171,10 +189,11 @@ function calculate(){
 
     cards.forEach((card,index)=>{
 
-        const inputs = card.querySelectorAll('input');
+        const inputs = card.querySelectorAll("input");
 
         const name =
-            inputs[0].value.trim() || `プレイヤー${index+1}`;
+            inputs[0].value.trim() ||
+            `プレイヤー${index+1}`;
 
         const amount =
             Number(inputs[1].value || 0);
@@ -197,11 +216,13 @@ function calculate(){
 
     });
 
-    const resultDiv = document.getElementById('result');
+    const resultDiv =
+        document.getElementById("result");
 
     if(total !== 0){
 
-        resultDiv.className = "result error";
+        resultDiv.className =
+            "result error";
 
         resultDiv.innerHTML =
 `エラー
@@ -218,14 +239,18 @@ function calculate(){
     let d = 0;
     let c = 0;
 
-    while(d < debtors.length && c < creditors.length){
+    while(
+        d < debtors.length &&
+        c < creditors.length
+    ){
 
         const payment = Math.min(
             debtors[d].amount,
             creditors[c].amount
         );
 
-        result += `${debtors[d].name} → ${creditors[c].name} ${payment.toLocaleString()}円\n`;
+        result +=
+`${debtors[d].name} → ${creditors[c].name} ${payment.toLocaleString()}円\n`;
 
         debtors[d].amount -= payment;
         creditors[c].amount -= payment;
@@ -240,7 +265,6 @@ function calculate(){
     }
 
     resultDiv.className = "result";
-
     resultDiv.innerHTML = result;
 }
 
